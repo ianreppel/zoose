@@ -125,10 +125,12 @@ The release workflow pushes the tags in `.env`, so a version that has not been r
 Until then, build it locally with `./zoose.sh base`.
 
 ```bash
+# 6.0.1 is the newest tag on Docker Hub (checked 2026-12-01). The digest below is
+# that tag's registry manifest, so this pull fetches the reviewed bytes.
 docker run --rm -it \
   -v $(pwd):$(pwd) -w $(pwd) \
   -p 8888:8888 \
-  "databaseline/zoose-base:6.0.1"
+  "databaseline/zoose-base:6.0.1@sha256:4b8c5eddbb1e6f620790f1ec4376b7454306005adb15a004cb4e60f7c5cf74f9"
 ```
 
 Please ensure that the Docker container has sufficient resources.

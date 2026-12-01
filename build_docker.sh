@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 [ -f .env ] || { echo '.env is missing; it holds PREFIX and TAG' >&2; exit 1; }
 set -a; source .env; set +a
 images=(base pytorch quantum geo)
-logs="$(mktemp -d "${TMPDIR:-/tmp}/zoose-build.XXXXXX")"
+logs="$(mktemp -d "${TMPDIR:-/tmp}/zoose-build.XXXXXX")" || { echo 'no writable temp dir for the build logs' >&2; exit 1; }
 trap 'rm -rf "$logs"' EXIT
 
 echo "== base"
