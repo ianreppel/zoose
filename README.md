@@ -33,8 +33,8 @@ Python packages:
 - matplot2tikz 0.5.4
 - NLTK 3.10.4
 - NumPy 2.5.5
-- Pandas 3.1.1
-- Prince 0.23.1
+- Pandas 3.1.2
+- Prince 0.24.0
 - Requests 2.34.2
 - scikit-learn 1.9.1
 - SciPy 1.18.1
@@ -50,11 +50,11 @@ Python packages:
 Zoose PyTorch includes everything from Zoose Base as well as:
 <!-- versions:pytorch -->
 - Captum 0.9.0
-- PyTorch (CPU) 2.15.0
-- PyTorch Audio (CPU) 2.11.1
-- PyTorch Vision (CPU) 0.29.2
+- PyTorch (CPU) 2.15.0+cpu
+- PyTorch Audio (CPU) 2.11.1+cpu
+- PyTorch Vision (CPU) 0.29.2+cpu
 - TensorBoard 2.21.0
-- Transformers 5.24.1
+- Transformers 5.25.0
 <!-- /versions:pytorch -->
 
 ### Zoose Quantum
