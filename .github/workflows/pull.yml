@@ -12,10 +12,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # The GHA layer cache needs the docker-container driver; the default
+      # docker driver drops cache-to type=gha on the standard runner image.
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      # The gha cache backend needs ACTIONS_CACHE_URL and ACTIONS_RUNTIME_TOKEN,
+      # which are not set for inline run steps; this action exposes them.
+      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4
       - name: Lint the Dockerfile
         run: ./check_docker.sh
       - name: Build all images
         run: ./build_docker.sh
+        env:
+          ZOOSE_CI_CACHE: "1"
       - name: Record image sizes
         run: docker image ls --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}'
       - name: Check the notebook token gate
