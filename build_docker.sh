@@ -7,6 +7,10 @@ set -uo pipefail
 cd "$(dirname "$0")"
 [ -f .env ] || { echo '.env is missing; it holds PREFIX and TAG' >&2; exit 1; }
 set -a; source .env; set +a
+# An empty variable would let docker-bake.hcl's stale default silently take over
+# (TAG defaults to an old release there), so an empty value stops the build.
+: "${PREFIX:?PREFIX is missing or empty in .env}"
+: "${TAG:?TAG is missing or empty in .env}"
 images=(base pytorch quantum geo)
 logs="$(mktemp -d "${TMPDIR:-/tmp}/zoose-build.XXXXXX")" || { echo 'no writable temp dir for the build logs' >&2; exit 1; }
 trap 'rm -rf "$logs"' EXIT
