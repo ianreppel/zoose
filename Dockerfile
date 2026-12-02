@@ -1,8 +1,14 @@
 FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv
 
+# CA bundle for the https apt bootstrap. No digest-pinned base image ships it
+# (ubuntu:24.04 and debian:*-slim have none), so it is copied from this stage
+# before the first apt-get update, which therefore runs over https.
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS ca
+
 # ---------------------------------------------------------------- base
 FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289 AS base
 COPY --from=uv /uv /uvx /usr/local/bin/
+COPY --from=ca /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 LABEL org.opencontainers.image.authors="Ian Reppel" \
       org.opencontainers.image.source="https://github.com/ianreppel/zoose" \
       org.opencontainers.image.vendor="ianreppel.org"
@@ -12,10 +18,10 @@ ARG DEBIAN_FRONTEND="noninteractive"
 ARG TZ="Europe/Berlin"
 SHELL ["/bin/bash", "-cu"]
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates && \
-    rm -rf /var/lib/apt/lists/* && \
-    sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/ubuntu.sources && \
+# The sources are rewritten to https before the first apt-get update, so every
+# apt fetch (update, upgrade, install) runs over TLS; the CA bundle above makes
+# that possible, and the ca-certificates package below re-owns the file.
+RUN sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/ubuntu.sources && \
     apt-get update && apt-get -y upgrade && \
       apt-get install -y --no-install-recommends \
         ca-certificates \
