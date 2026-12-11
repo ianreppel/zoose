@@ -1,0 +1,41 @@
+name: Shared build
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Push the verified images to Docker Hub after the build.
+        type: boolean
+        default: false
+    secrets:
+      DOCKERHUB_USER:
+        required: false
+      DOCKERHUB_PASSWORD:
+        required: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Lint the Dockerfile
+        run: ./check_docker.sh
+      - name: Build all images
+        run: ./build_docker.sh
+      - name: Record image sizes
+        run: docker image ls --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}'
+      - name: Check the notebook token gate
+        run: ./.github/check-jupyter-token.sh
+      - name: Smoke every image before publishing
+        if: ${{ !inputs.publish }}
+        run: ./.github/smoke-images.sh
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        if: ${{ inputs.publish }}
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+      - name: Smoke every image, then push verified images
+        if: ${{ inputs.publish }}
+        run: ./push_docker.sh
