@@ -103,12 +103,15 @@ Or build and run one flavour in a single step. `./zoose.sh` builds the image whe
 ./zoose.sh quantum
 ```
 
-To build without running:
+To build without running, source `.env` first so the images carry the release tag:
 
 ```bash
+set -a; source .env; set +a
 docker buildx bake --load quantum     # one image
 docker buildx bake --load             # all of them
 ```
+
+A bake without `.env` tags the images `:local`; nothing is published from a bare bake.
 
 JupyterLab listens on `0.0.0.0:8888` and runs as root, so the token is mandatory. 
 With no `ZOOSE_TOKEN` the container generates a random token at each start and prints the tokenized URL.

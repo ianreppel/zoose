@@ -11,8 +11,10 @@ variable "PREFIX" {
   default = "databaseline/zoose"
 }
 
+// A bare `docker buildx bake` tags :local on purpose. Releases come from .env through
+// build_docker.sh, so no stale version number can reach a real tag by accident.
 variable "TAG" {
-  default = "6.0.0"
+  default = "local"
 }
 
 group "default" {

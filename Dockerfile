@@ -1,7 +1,7 @@
 FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv
 
 # ---------------------------------------------------------------- base
-FROM ubuntu:24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289 AS base
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS base
 COPY --from=uv /uv /uvx /usr/local/bin/
 LABEL org.opencontainers.image.authors="Ian Reppel" \
       org.opencontainers.image.source="https://github.com/ianreppel/zoose" \

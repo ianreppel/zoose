@@ -4,8 +4,8 @@
 # FLAVOUR default: base
 # Example:         ./zoose.sh quantum
 #
-# The image is used if it exists locally, and built if it does not: the 6.0.0 tags are
-# not published on Docker Hub, so a fresh clone has nothing to run and nothing to pull.
+# The image is used if it exists locally, and built if it does not: the tag in .env may
+# not be on Docker Hub yet, so a fresh clone can have nothing to pull.
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -f .env ] || { echo '.env is missing; it holds PREFIX and TAG' >&2; exit 1; }
