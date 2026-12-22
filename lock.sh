@@ -4,20 +4,30 @@ set -euo pipefail
 unset PYTHONPATH VIRTUAL_ENV
 cd "$(dirname "$0")"
 command -v uv >/dev/null || { echo 'Install uv: https://docs.astral.sh/uv/' >&2; exit 1; }
+# The interpreter version lives in .python-version. The image reads the Dockerfile's ENV,
+# so the two must agree: a bump that touches one and not the other would compile the locks
+# for an interpreter the build never installs.
+[ -f .python-version ] || { echo '.python-version is missing; it holds the interpreter version, for example 3.12' >&2; exit 1; }
+PYVER="$(<.python-version)"
+imgver="$(sed -n 's/^ENV .*PYTHON_VERSION="\([0-9.]*\)".*/\1/p' Dockerfile)"
+[ "$imgver" = "$PYVER" ] || {
+  echo "Dockerfile ENV PYTHON_VERSION=${imgver:-unset} does not match .python-version=${PYVER}" >&2
+  exit 1
+}
 if (( $# > 1 )); then echo "Usage: $0 [base|pytorch|geo|quantum]" >&2; exit 2; fi
 flavours=(base pytorch geo quantum)
 if (( $# )); then
   case "$1" in base|pytorch|geo|quantum) flavours=("$1");; *) echo "Unknown flavour: $1" >&2; exit 2;; esac
 fi
 for flavour in "${flavours[@]}"; do
-  uv pip compile "$flavour/requirements.in" --python-version 3.12 --upgrade \
+  uv pip compile "$flavour/requirements.in" --python-version "$PYVER" --upgrade \
     --prerelease disallow --no-header --annotation-style line \
     --emit-find-links --output-file "$flavour/requirements.txt"
   echo "locked: $flavour/requirements.txt"
 done
 
 # Keep the README's generated lists tied to the actual locks, including one-flavour refreshes.
-uv run --no-project --python 3.12 - <<'PYVERSIONS'
+uv run --no-project --python "$PYVER" - <<'PYVERSIONS'
 from pathlib import Path
 import re
 sections = {'base': [['JupyterLab', 'jupyterlab'],

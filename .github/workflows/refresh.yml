@@ -17,7 +17,7 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: '0.13.5'
-      - name: Resolve stable Python 3.12 versions
+      - name: Resolve stable Python versions
         run: ./lock.sh
       - name: Install system GDAL build dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgdal-dev
@@ -26,8 +26,9 @@ jobs:
         run: |
           set -euo pipefail
           unset PYTHONPATH VIRTUAL_ENV
+          pyver="$(<.python-version)"
           for flavour in base pytorch geo quantum; do
-            uv venv --clear --python 3.12 /tmp/zoose-verify
+            uv venv --clear --python "$pyver" /tmp/zoose-verify
             uv pip install --python /tmp/zoose-verify/bin/python --no-cache -r "$flavour/requirements.txt"
             if [[ "$flavour" == geo ]]; then
               uv pip install --python /tmp/zoose-verify/bin/python --no-cache --no-build-isolation "gdal==$(gdal-config --version)"
